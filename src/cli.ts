@@ -26,8 +26,13 @@ function printHelp(): void {
       "mini-claude",
       "",
       "Usage:",
-      "  mini-claude chat [--session <id>]",
-      "  mini-claude commit [--message <text>]"
+      "  mini-claude chat [--session <id>] [--explain]",
+      "  mini-claude commit [--message <text>]",
+      "",
+      "Environment:",
+      "  QWEN_API_KEY    required for chat",
+      "  QWEN_BASE_URL   optional",
+      "  QWEN_MODEL      optional"
     ].join("\n")
   );
   process.stdout.write("\n");

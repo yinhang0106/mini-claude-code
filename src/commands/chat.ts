@@ -13,6 +13,7 @@ import { GitTools } from "../tools/gitTools.js";
 
 export async function runChatCommand(args: string[]): Promise<void> {
   const config = getAppConfig();
+  const explainMode = args.includes("--explain");
   const sessionArg = readOption(args, "--session");
 
   const qwenClient = new QwenClient({
@@ -65,7 +66,8 @@ export async function runChatCommand(args: string[]): Promise<void> {
     }),
     maxSteps: config.maxAgentSteps,
     sessionStore: new SessionStore(config.workspaceRoot),
-    contextBuilder: new ContextBuilder({ workspaceRoot: config.workspaceRoot })
+    contextBuilder: new ContextBuilder({ workspaceRoot: config.workspaceRoot }),
+    explainMode
   });
   await loop.run(sessionArg ?? undefined);
 }

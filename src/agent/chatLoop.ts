@@ -12,6 +12,7 @@ export interface ChatLoopOptions {
   maxSteps: number;
   sessionStore: SessionStore;
   contextBuilder: ContextBuilder;
+  explainMode?: boolean;
 }
 
 export class ChatLoop {
@@ -75,6 +76,9 @@ export class ChatLoop {
       }));
       const toolResults = await this.options.dispatcher.dispatchMany(calls);
       for (const toolResult of toolResults) {
+        if (this.options.explainMode) {
+          output.write(`tool:${toolResult.name} ok=${toolResult.ok}\n`);
+        }
         history.push({
           role: "tool",
           tool_call_id: toolResult.id,

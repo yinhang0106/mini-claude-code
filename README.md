@@ -10,7 +10,7 @@ Build your own Claude Code style assistant from scratch, using TypeScript + Node
 - Session memory and git-aware workflows
 - Tests and docs for reproducible learning
 
-## Level 1 quick start
+## Quick start
 
 1. Install dependencies:
    - `npm install`
@@ -22,3 +22,27 @@ Build your own Claude Code style assistant from scratch, using TypeScript + Node
    - `npm run build`
 4. Start chat:
    - `npm run dev -- chat`
+
+## Commands
+
+- `mini-claude chat` interactive assistant loop
+- `mini-claude commit` git commit helper with confirmation
+
+## Project layout
+
+- `src/cli.ts` command entrypoint
+- `src/agent/` agent loop, tool dispatcher, sessions, context
+- `src/tools/` file/search/shell/git tools
+- `src/security/` path and shell safety guards
+- `src/llm/` Qwen API client
+- `test/` unit and integration tests
+- `docs/` architecture and walkthrough
+
+## Learning workflow with git
+
+- Create one commit per level (Level 0 to Level 8)
+- Tag each milestone (`level-0`, `level-1`, ...)
+- After each level, run:
+  - `npm run lint`
+  - `npm test`
+  - update your learning notes
