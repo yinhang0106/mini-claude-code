@@ -1,3 +1,5 @@
+import { ToolDefinition } from "../agent/toolTypes.js";
+
 export interface ChatMessage {
   role: "system" | "user" | "assistant" | "tool";
   content: string;
@@ -7,6 +9,16 @@ export interface ChatMessage {
 
 export interface QwenChatResponse {
   content: string;
+  toolCalls: AssistantToolCall[];
+}
+
+export interface AssistantToolCall {
+  id: string;
+  type: "function";
+  function: {
+    name: string;
+    arguments: string;
+  };
 }
 
 interface QwenClientOptions {
@@ -20,6 +32,7 @@ export class QwenClient {
 
   async chatCompletion(params: {
     messages: ChatMessage[];
+    tools?: ToolDefinition[];
     temperature?: number;
   }): Promise<QwenChatResponse> {
     if (!this.options.apiKey) {
@@ -37,12 +50,27 @@ export class QwenClient {
         body: JSON.stringify({
           model: this.options.model,
           messages: params.messages.map((m) => {
+            if (m.role === "tool") {
+              return {
+                role: "tool",
+                content: m.content,
+                tool_call_id: m.tool_call_id
+              };
+            }
             if (m.name) {
               return { role: m.role, content: m.content, name: m.name };
             }
             return { role: m.role, content: m.content };
           }),
-          temperature: params.temperature ?? 0.2
+          temperature: params.temperature ?? 0.2,
+          tools: params.tools?.map((t) => ({
+            type: "function",
+            function: {
+              name: t.name,
+              description: t.description,
+              parameters: t.parameters
+            }
+          }))
         })
       }
     );
@@ -55,13 +83,15 @@ export class QwenClient {
       choices?: Array<{
         message?: {
           content?: string | null;
+          tool_calls?: AssistantToolCall[];
         };
       }>;
     };
 
     const msg = json.choices?.[0]?.message;
     return {
-      content: msg?.content ?? ""
+      content: msg?.content ?? "",
+      toolCalls: msg?.tool_calls ?? []
     };
   }
 }
