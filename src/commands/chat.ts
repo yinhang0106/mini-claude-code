@@ -3,8 +3,10 @@ import { QwenClient } from "../llm/qwenClient.js";
 import { ChatLoop } from "../agent/chatLoop.js";
 import { ToolDispatcher } from "../agent/toolDispatcher.js";
 import { PathGuard } from "../security/pathGuard.js";
+import { ShellPolicy } from "../security/shellPolicy.js";
 import { FileTools } from "../tools/fileTools.js";
 import { SearchTools } from "../tools/searchTools.js";
+import { ShellTool } from "../tools/shellTool.js";
 
 export async function runChatCommand(_args: string[]): Promise<void> {
   const config = getAppConfig();
@@ -17,6 +19,7 @@ export async function runChatCommand(_args: string[]): Promise<void> {
   const pathGuard = new PathGuard(config.workspaceRoot);
   const fileTools = new FileTools(pathGuard);
   const searchTools = new SearchTools(config.workspaceRoot);
+  const shellTool = new ShellTool(config.workspaceRoot, new ShellPolicy());
 
   const loop = new ChatLoop({
     qwenClient,
@@ -43,7 +46,14 @@ export async function runChatCommand(_args: string[]): Promise<void> {
           pattern: requiredString(args.pattern, "pattern"),
           glob: optionalString(args.glob),
           maxResults: optionalNumber(args.maxResults)
-        })
+        }),
+      runShell: async (args) => {
+        const shellResult = await shellTool.run({
+          command: requiredString(args.command, "command"),
+          timeoutMs: optionalNumber(args.timeoutMs)
+        });
+        return JSON.stringify(shellResult, null, 2);
+      }
     }),
     maxSteps: config.maxAgentSteps
   });
