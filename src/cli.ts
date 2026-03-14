@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 
 import { runChatCommand } from "./commands/chat.js";
+import { runCommitCommand } from "./commands/commit.js";
 
 async function main(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
   switch (command) {
     case "chat":
       await runChatCommand(rest);
+      break;
+    case "commit":
+      await runCommitCommand(rest);
       break;
     case "help":
     case "--help":
@@ -22,7 +26,8 @@ function printHelp(): void {
       "mini-claude",
       "",
       "Usage:",
-      "  mini-claude chat [--session <id>]"
+      "  mini-claude chat [--session <id>]",
+      "  mini-claude commit [--message <text>]"
     ].join("\n")
   );
   process.stdout.write("\n");

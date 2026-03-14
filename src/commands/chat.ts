@@ -9,6 +9,7 @@ import { ShellPolicy } from "../security/shellPolicy.js";
 import { FileTools } from "../tools/fileTools.js";
 import { SearchTools } from "../tools/searchTools.js";
 import { ShellTool } from "../tools/shellTool.js";
+import { GitTools } from "../tools/gitTools.js";
 
 export async function runChatCommand(args: string[]): Promise<void> {
   const config = getAppConfig();
@@ -23,6 +24,7 @@ export async function runChatCommand(args: string[]): Promise<void> {
   const fileTools = new FileTools(pathGuard);
   const searchTools = new SearchTools(config.workspaceRoot);
   const shellTool = new ShellTool(config.workspaceRoot, new ShellPolicy());
+  const gitTools = new GitTools(config.workspaceRoot);
 
   const loop = new ChatLoop({
     qwenClient,
@@ -56,7 +58,10 @@ export async function runChatCommand(args: string[]): Promise<void> {
           timeoutMs: optionalNumber(args.timeoutMs)
         });
         return JSON.stringify(shellResult, null, 2);
-      }
+      },
+      gitStatus: async () => gitTools.status(),
+      gitDiff: async (args) => gitTools.diff(optionalBoolean(args.staged) ?? false),
+      gitLog: async (args) => gitTools.log(optionalNumber(args.limit) ?? 10)
     }),
     maxSteps: config.maxAgentSteps,
     sessionStore: new SessionStore(config.workspaceRoot),
