@@ -1,13 +1,19 @@
 #!/usr/bin/env node
 
+import { runChatCommand } from "./commands/chat.js";
+
 async function main(): Promise<void> {
-  const [command] = process.argv.slice(2);
-  if (!command || command === "help" || command === "--help" || command === "-h") {
-    printHelp();
-    return;
+  const [command, ...rest] = process.argv.slice(2);
+  switch (command) {
+    case "chat":
+      await runChatCommand(rest);
+      break;
+    case "help":
+    case "--help":
+    case "-h":
+    default:
+      printHelp();
   }
-  process.stdout.write(`Unknown command: ${command}\n\n`);
-  printHelp();
 }
 
 function printHelp(): void {
@@ -16,7 +22,7 @@ function printHelp(): void {
       "mini-claude",
       "",
       "Usage:",
-      "  mini-claude help"
+      "  mini-claude chat"
     ].join("\n")
   );
   process.stdout.write("\n");

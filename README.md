@@ -10,11 +10,15 @@ Build your own Claude Code style assistant from scratch, using TypeScript + Node
 - Session memory and git-aware workflows
 - Tests and docs for reproducible learning
 
-## Level 0 quick start
+## Level 1 quick start
 
 1. Install dependencies:
    - `npm install`
-2. Build:
+2. Configure `.env`:
+   - `QWEN_API_KEY=...`
+   - `QWEN_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1`
+   - `QWEN_MODEL=qwen-plus`
+3. Build:
    - `npm run build`
-3. Show help:
-   - `npm run dev -- --help`
+4. Start chat:
+   - `npm run dev -- chat`
