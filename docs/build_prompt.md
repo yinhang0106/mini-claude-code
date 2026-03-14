@@ -1,0 +1,3 @@
+我希望设计一个Claude Code的原型，最基本的功能，MVP实现。用来让我知道如何编写这样的软件，这样的软件是的原理是怎样的，基本实现，以及核心能力。我希望这个过程是一步一步实现的，让我可以从0开始实现Claude Code，build my own Claude Code from Scratch. 最终我希望可以通过git管理整个过程。这个教学项目为我们未来学习Claude Code打下最好的基础。但由于我们无法连接Claude，LLM方面我们用千问代替。请帮我设计整个项目，一关一关的通过，最终实现Claude Code。
+
+请写一篇中文文档，给我详细讲解我如何从0开始参与这个项目。是不是需要你execute the level-by-level git commits + tags (level-0 to level-8) exactly as defined in your learning flow，然后我checkout每个阶段，然后练习
