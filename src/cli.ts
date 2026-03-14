@@ -22,7 +22,7 @@ function printHelp(): void {
       "mini-claude",
       "",
       "Usage:",
-      "  mini-claude chat"
+      "  mini-claude chat [--session <id>]"
     ].join("\n")
   );
   process.stdout.write("\n");

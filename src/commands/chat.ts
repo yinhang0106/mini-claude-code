@@ -1,15 +1,18 @@
 import { getAppConfig } from "../config.js";
 import { QwenClient } from "../llm/qwenClient.js";
 import { ChatLoop } from "../agent/chatLoop.js";
+import { SessionStore } from "../agent/sessionStore.js";
 import { ToolDispatcher } from "../agent/toolDispatcher.js";
+import { ContextBuilder } from "../agent/contextBuilder.js";
 import { PathGuard } from "../security/pathGuard.js";
 import { ShellPolicy } from "../security/shellPolicy.js";
 import { FileTools } from "../tools/fileTools.js";
 import { SearchTools } from "../tools/searchTools.js";
 import { ShellTool } from "../tools/shellTool.js";
 
-export async function runChatCommand(_args: string[]): Promise<void> {
+export async function runChatCommand(args: string[]): Promise<void> {
   const config = getAppConfig();
+  const sessionArg = readOption(args, "--session");
 
   const qwenClient = new QwenClient({
     apiKey: config.qwenApiKey,
@@ -55,9 +58,11 @@ export async function runChatCommand(_args: string[]): Promise<void> {
         return JSON.stringify(shellResult, null, 2);
       }
     }),
-    maxSteps: config.maxAgentSteps
+    maxSteps: config.maxAgentSteps,
+    sessionStore: new SessionStore(config.workspaceRoot),
+    contextBuilder: new ContextBuilder({ workspaceRoot: config.workspaceRoot })
   });
-  await loop.run();
+  await loop.run(sessionArg ?? undefined);
 }
 
 function requiredString(v: unknown, field: string): string {
@@ -77,4 +82,12 @@ function optionalBoolean(v: unknown): boolean | undefined {
 
 function optionalNumber(v: unknown): number | undefined {
   return typeof v === "number" && Number.isFinite(v) ? v : undefined;
+}
+
+function readOption(args: string[], name: string): string | null {
+  const idx = args.indexOf(name);
+  if (idx === -1 || idx + 1 >= args.length) {
+    return null;
+  }
+  return args[idx + 1];
 }
